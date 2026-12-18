@@ -9,6 +9,7 @@
 #define STRINGREF_H_
 
 #include <cstddef>	// for size_t
+#include <cstdint>	// for uint16_t
 #include <cstdarg>	// for va_args
 #include <cstring>	// for strlen
 
@@ -72,10 +73,15 @@ public:
 		writes(p.all) pre(Invariant(); _ecv_isNullTerminated(fmt)) post(Invariant());
 	int vprintf(c_string fmt, va_list vargs) const noexcept
 		writes(p.all) pre(Invariant(); _ecv_isNullTerminated(fmt)) post(Invariant());
+	int printf(uint16_t code, uint16_t command, c_string message, c_string paramsFmt, ...) const noexcept
+		writes(p.all) pre(Invariant(); _ecv_isNullTerminated(message); paramsFmt == nullptr || _ecv_isNullTerminated(paramsFmt)) post(Invariant());
+	int printv(uint16_t code, uint16_t command, c_string message, c_string paramsFmt, va_list vargs) const noexcept
+		writes(p.all) pre(Invariant(); _ecv_isNullTerminated(message); paramsFmt == nullptr || _ecv_isNullTerminated(paramsFmt)) post(Invariant());
 	int catf(c_string fmt, ...) const noexcept __attribute__((format (printf, 2, 3)))
 		writes(p.all) pre(Invariant(); _ecv_isNullTerminated(fmt); disjoint(p.all, fmt.all)) post(Invariant());
 	int lcatf(c_string fmt, ...) const noexcept __attribute__((format (printf, 2, 3)))
 		writes(p.all) pre(Invariant(); _ecv_isNullTerminated(fmt); disjoint(p.all, fmt.all)) post(Invariant());
+	int lncatf(c_string fmt, ...) const noexcept  writes(p.all) __attribute__ ((format (printf, 2, 3)));
 	int vcatf(c_string fmt, va_list vargs) const noexcept
 		writes(p.all) pre(Invariant(); _ecv_isNullTerminated(fmt); disjoint(p.all, fmt.all)) post(Invariant());
 	bool copy(c_string src) const noexcept									// returns true if buffer is too small
@@ -86,6 +92,7 @@ public:
 		writes(p.all) pre(Invariant(); _ecv_isNullTerminated(src); disjoint(p.all, src.all)) post(Invariant());
 	bool lcat(c_string src) const noexcept									// returns true if buffer is too small
 		writes(p.all) pre(Invariant(); _ecv_isNullTerminated(src); disjoint(p.all, src.all)) post(Invariant());
+	bool lncat(c_string src) const noexcept writes(p.all);										// returns true if buffer is too small
 	bool catn(const char *_ecv_array src, size_t n) const noexcept			// returns true if buffer is too small
 		writes(p.all) pre(Invariant(); _ecv_isNullTerminated(src); disjoint(p.all, src.all)) post(Invariant());
 	bool lcatn(const char *_ecv_array src, size_t n) const noexcept			// returns true if buffer is too small

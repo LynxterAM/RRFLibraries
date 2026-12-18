@@ -32,6 +32,35 @@ int StringRef::vprintf(c_string fmt, va_list vargs) const noexcept
 	return SafeVsnprintf(p, len, fmt, vargs);
 }
 
+int StringRef::printf(uint16_t code, uint16_t command, c_string message, c_string paramsFmt, ...) const noexcept
+{
+	va_list vargs;
+	va_start(vargs, paramsFmt);
+	const int ret = printv(code, command, message, paramsFmt, vargs);
+	va_end(vargs);
+	return ret;
+}
+
+int StringRef::printv(uint16_t code, uint16_t command, c_string message, c_string paramsFmt, va_list vargs) const noexcept
+{
+	va_list paramsArgs;
+	va_copy(paramsArgs, vargs);
+
+	printf("{\"code\":%u,\"command\":%u,\"message\":\"", code, command);
+	vcatf(message, vargs);
+	cat("\"");
+	if (paramsFmt != nullptr && paramsFmt[0] != 0)
+	{
+		cat(",\"param\":{");
+		vcatf(paramsFmt, paramsArgs);
+		cat("}");
+	}
+	va_end(paramsArgs);
+	cat("}");
+
+	return (int)strlen();
+}
+
 int StringRef::catf(c_string fmt, ...) const noexcept
 {
 	const size_t n = strlen();
@@ -57,6 +86,30 @@ int StringRef::lcatf(c_string fmt, ...) const noexcept
 			return 0;
 		}
 		++n;
+	}
+	if (n + 1 < len)		// if room for at least 1 more character and a null
+	{
+		va_list vargs;
+		va_start(vargs, fmt);
+		const int ret = SafeVsnprintf(p + n, len - n, fmt, vargs);
+		va_end(vargs);
+		return (ret < 0) ? ret : ret + (int)n;
+	}
+	return 0;
+}
+
+// This is like catf but it adds a newline first if the string being appended to is not empty. Useful for building error messages that may describe more than one error.
+int StringRef::lncatf(c_string fmt, ...) const noexcept
+{
+	size_t n = strlen();
+	if (n != 0 // String is not empty
+					&& (p[n - 2] != '\\' && p[n - 1] != 'n')) // String does not end with a literal '\n'
+	{
+		if (cat('\\') || cat('n'))
+		{
+			return 0;
+		}
+		n+=2;
 	}
 	if (n + 1 < len)		// if room for at least 1 more character and a null
 	{
@@ -120,6 +173,20 @@ bool StringRef::lcat(c_string src) const noexcept
 	if (!IsEmpty() && p[strlen() - 1] != '\n')
 	{
 		if (cat('\n'))
+		{
+			return true;
+		}
+	}
+	return cat(src);
+}
+
+// As cat but add a newline first if the string being appended to is not empty and doesn't end in newline
+bool StringRef::lncat(c_string src) const noexcept
+{
+	if (!IsEmpty()
+			&& (p[strlen() - 2] != '\\' && p[strlen() - 1] != 'n')) // String does not end with a literal '\n'
+	{
+		if (cat('\\') || cat('n'))
 		{
 			return true;
 		}
