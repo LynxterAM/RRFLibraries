@@ -29,6 +29,8 @@ public:
 	void Clear() noexcept { storage[0] = 0; }
 	int printf(c_string fmt, ...) noexcept __attribute__ ((format (printf, 2, 3)));
 	int vprintf(c_string fmt, va_list vargs) noexcept;
+	int printf(uint16_t code, uint16_t command, c_string message, c_string paramsFmt, ...) noexcept;
+	int printv(uint16_t code, uint16_t command, c_string message, c_string paramsFmt, va_list vargs) noexcept;
 	int catf(c_string fmt, ...) noexcept __attribute__ ((format (printf, 2, 3)));
 	int vcatf(c_string fmt, va_list vargs) noexcept;
 	bool copy(c_string src) noexcept { return GetRef().copy(src); }	// returns true if buffer is too small
@@ -85,6 +87,11 @@ template<size_t Len> inline int String<Len>::vprintf(c_string fmt, va_list vargs
 	return GetRef().vprintf(fmt, vargs);
 }
 
+template<size_t Len> inline int String<Len>::printv(uint16_t code, uint16_t command, c_string message, c_string paramsFmt, va_list vargs) noexcept
+{
+	return GetRef().printv(code, command, message, paramsFmt, vargs);
+}
+
 template<size_t Len> inline int String<Len>::vcatf(c_string fmt, va_list vargs) noexcept
 {
 	return GetRef().vcatf(fmt, vargs);
@@ -100,6 +107,15 @@ template<size_t Len> int String<Len>::printf(c_string fmt, ...) noexcept
 	va_list vargs;
 	va_start(vargs, fmt);
 	const int ret = GetRef().vprintf(fmt, vargs);
+	va_end(vargs);
+	return ret;
+}
+
+template<size_t Len> int String<Len>::printf(uint16_t code, uint16_t command, c_string message, c_string paramsFmt, ...) noexcept
+{
+	va_list vargs;
+	va_start(vargs, paramsFmt);
+	const int ret = GetRef().printv(code, command, message, paramsFmt, vargs);
 	va_end(vargs);
 	return ret;
 }

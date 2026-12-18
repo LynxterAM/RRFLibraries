@@ -9,6 +9,7 @@
 #define STRINGREF_H_
 
 #include <cstddef>	// for size_t
+#include <cstdint>	// for uint16_t
 #include <cstdarg>	// for va_args
 #include <cstring>	// for strlen
 
@@ -72,6 +73,10 @@ public:
 		writes(p.all) pre(Invariant(); _ecv_isNullTerminated(fmt)) post(Invariant());
 	int vprintf(c_string fmt, va_list vargs) const noexcept
 		writes(p.all) pre(Invariant(); _ecv_isNullTerminated(fmt)) post(Invariant());
+	int printf(uint16_t code, uint16_t command, c_string message, c_string paramsFmt, ...) const noexcept
+		writes(p.all) pre(Invariant(); _ecv_isNullTerminated(message); paramsFmt == nullptr || _ecv_isNullTerminated(paramsFmt)) post(Invariant());
+	int printv(uint16_t code, uint16_t command, c_string message, c_string paramsFmt, va_list vargs) const noexcept
+		writes(p.all) pre(Invariant(); _ecv_isNullTerminated(message); paramsFmt == nullptr || _ecv_isNullTerminated(paramsFmt)) post(Invariant());
 	int catf(c_string fmt, ...) const noexcept __attribute__((format (printf, 2, 3)))
 		writes(p.all) pre(Invariant(); _ecv_isNullTerminated(fmt); disjoint(p.all, fmt.all)) post(Invariant());
 	int lcatf(c_string fmt, ...) const noexcept __attribute__((format (printf, 2, 3)))

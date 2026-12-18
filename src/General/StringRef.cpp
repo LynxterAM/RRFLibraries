@@ -32,6 +32,35 @@ int StringRef::vprintf(c_string fmt, va_list vargs) const noexcept
 	return SafeVsnprintf(p, len, fmt, vargs);
 }
 
+int StringRef::printf(uint16_t code, uint16_t command, c_string message, c_string paramsFmt, ...) const noexcept
+{
+	va_list vargs;
+	va_start(vargs, paramsFmt);
+	const int ret = printv(code, command, message, paramsFmt, vargs);
+	va_end(vargs);
+	return ret;
+}
+
+int StringRef::printv(uint16_t code, uint16_t command, c_string message, c_string paramsFmt, va_list vargs) const noexcept
+{
+	va_list paramsArgs;
+	va_copy(paramsArgs, vargs);
+
+	printf("{\"code\":%u,\"command\":%u,\"message\":\"", code, command);
+	vcatf(message, vargs);
+	cat("\"");
+	if (paramsFmt != nullptr && paramsFmt[0] != 0)
+	{
+		cat(",\"param\":{");
+		vcatf(paramsFmt, paramsArgs);
+		cat("}");
+	}
+	va_end(paramsArgs);
+	cat("}");
+
+	return (int)strlen();
+}
+
 int StringRef::catf(c_string fmt, ...) const noexcept
 {
 	const size_t n = strlen();
